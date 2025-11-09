@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Custom Procedure</title>
+  <script type="module">
+    // 1️⃣ Import Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-app.js";
+    import { getDatabase } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-database.js";
+    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-functions.js";
+
+    // 2️⃣ Tvoja Firebase konfiguracija
+    const firebaseConfig = {
+      apiKey: "tvoj_apiKey",
+      authDomain: "tvoj_project.firebaseapp.com",
+      databaseURL: "https://tvoj_project-default-rtdb.firebaseio.com",
+      projectId: "tvoj_project",
+      storageBucket: "tvoj_project.appspot.com",
+      messagingSenderId: "tvoj_senderId",
+      appId: "tvoj_appId"
+    };
+
+    // 3️⃣ Inicijalizacija
+    const app = initializeApp(firebaseConfig);
+    const functions = getFunctions(app);
+
+    // 4️⃣ Pozivanje customProcedure
+    async function doCustomProcedure() {
+      const userId = document.getElementById('userId').value;
+      const kategorija = document.getElementById('kategorija').value;
+
+      const getData = httpsCallable(functions, 'customProcedure');
+      try {
+        const result = await getData({ id: userId, kategorija: kategorija || null });
+        document.getElementById('output').textContent = JSON.stringify(result.data, null, 2);
+      } catch (error) {
+        document.getElementById('output').textContent = 'Greška: ' + error.message;
+      }
+    }
+
+    window.doCustomProcedure = doCustomProcedure;
+  </script>
+</head>
+<body>
+  <h1>Test Custom Procedure</h1>
+  <label>ID korisnika:</label>
+  <input type="text" id="userId" value="cz7EgoXss7bcVI638siiKNu4rG93"><br><br>
+
+  <label>Kategorija (opcionalno):</label>
+  <input type="text" id="kategorija" placeholder="npr. Hrana"><br><br>
+
+  <button onclick="doCustomProcedure()">Pozovi funkciju</button>
+
+  <h2>Rezultat:</h2>
+  <pre id="output" style="background:#f0f0f0;padding:10px;"></pre>
+</body>
+</html>
